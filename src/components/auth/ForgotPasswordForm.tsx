@@ -29,8 +29,13 @@ export function ForgotPasswordForm() {
       const redirectTo = `${window.location.origin}/auth/callback?next=${encodeURIComponent("/reset-password")}`;
       const { error } = await supabase.auth.resetPasswordForEmail(email.trim(), { redirectTo });
       if (error?.status === 429) {
-        setMessage("Too many requests. Please wait at least one minute before trying again.");
-        setRetryAfter(60);
+        if (error.message.toLowerCase().includes("email rate limit exceeded")) {
+          setMessage("The email sending limit has been reached. Please wait up to an hour before requesting another link.");
+          setRetryAfter(3600);
+        } else {
+          setMessage("Too many requests. Please wait at least one minute before trying again.");
+          setRetryAfter(60);
+        }
       } else if (error) {
         setMessage("Could not send a reset link. Please try again later.");
       } else {
@@ -44,7 +49,7 @@ export function ForgotPasswordForm() {
   return <form onSubmit={submit} className="flex flex-col gap-4">
     <Input label="Email" type="email" autoComplete="email" required value={email} onChange={(event) => setEmail(event.target.value)} />
     {message && <p role="status" className="text-sm text-ink">{message}</p>}
-    <Button type="submit" size="lg" fullWidth loading={pending} disabled={retryAfter > 0}>{retryAfter > 0 ? `Try again in ${retryAfter}s` : "Send reset link"}</Button>
+    <Button type="submit" size="lg" fullWidth loading={pending} disabled={retryAfter > 0}>{retryAfter >= 60 ? `Try again in ${Math.ceil(retryAfter / 60)} min` : retryAfter > 0 ? `Try again in ${retryAfter}s` : "Send reset link"}</Button>
   </form>;
 }
 
