@@ -150,7 +150,7 @@ callback — must start with `/` and not `//`, otherwise it is an open redirect.
 
 **Signup checks username availability** for quick feedback. The database unique constraint is authoritative if concurrent signups race.
 
-**Pin storage is private.** Future upload and feed implementations must check access to the pin before issuing short-lived signed image URLs. Existing public pin image URLs stop working after the privacy migration; previously downloaded or cached copies cannot be revoked. The migration refuses existing cross-owner board references until they are repaired. Deleting a board now deletes its created pins.
+**Pin storage is private.** Stored pin detail pages use `/api/pin-image/[id]`, which checks row-level access before issuing a short-lived signed URL. Future feed and upload implementations must use the same endpoint. Existing public pin image URLs stop working after the privacy migration; previously downloaded or cached copies cannot be revoked. The migration refuses existing cross-owner board references until they are repaired. Deleting a board now deletes its created pins.
 
 ## Licence
 

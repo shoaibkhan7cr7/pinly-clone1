@@ -242,7 +242,7 @@ alter table public.pins add constraint pins_board_id_fkey foreign key (board_id)
 
 drop policy if exists "pins read" on public.pins;
 create policy "pins read" on public.pins for select using (
-  board_id is null or exists (select 1 from public.boards b where b.id = board_id and (b.is_private is false or b.user_id = auth.uid()))
+  auth.uid() is not null and (board_id is null or exists (select 1 from public.boards b where b.id = board_id and (b.is_private is false or b.user_id = auth.uid())))
 );
 drop policy if exists "pins insert" on public.pins;
 create policy "pins insert" on public.pins for insert with check (
@@ -255,7 +255,7 @@ create policy "pins update" on public.pins for update using (auth.uid() = user_i
 
 drop policy if exists "saves read" on public.saves;
 create policy "saves read" on public.saves for select using (
-  exists (select 1 from public.boards b where b.id = board_id and (b.is_private is false or b.user_id = auth.uid()))
+  auth.uid() is not null and exists (select 1 from public.boards b where b.id = board_id and (b.is_private is false or b.user_id = auth.uid()))
   and exists (select 1 from public.pins p where p.id = pin_id)
 );
 drop policy if exists "saves insert" on public.saves;
@@ -265,7 +265,7 @@ create policy "saves insert" on public.saves for insert with check (
 );
 
 drop policy if exists "comments read" on public.comments;
-create policy "comments read" on public.comments for select using (exists (select 1 from public.pins p where p.id = pin_id));
+create policy "comments read" on public.comments for select using (auth.uid() is not null and exists (select 1 from public.pins p where p.id = pin_id));
 drop policy if exists "comments insert" on public.comments;
 create policy "comments insert" on public.comments for insert with check (auth.uid() = user_id and exists (select 1 from public.pins p where p.id = pin_id));
 
