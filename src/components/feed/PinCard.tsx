@@ -17,7 +17,6 @@ export interface PinCardProps {
 
 export function PinCard({ pin, eager = false, onSave }: PinCardProps) {
   const [loaded, setLoaded] = useState(false);
-  const [saved, setSaved] = useState(false);
   const [shareStatus, setShareStatus] = useState<"idle" | "copied">("idle");
 
   // Reserving the exact intrinsic ratio is what stops the grid reflowing as
@@ -81,18 +80,14 @@ export function PinCard({ pin, eager = false, onSave }: PinCardProps) {
         <div className="pointer-events-none absolute inset-0 opacity-100 sm:opacity-0 transition-opacity duration-200 group-focus-within:opacity-100 sm:group-hover:opacity-100">
           <button
             type="button"
-            onClick={() => {
-              onSave?.(pin);
-              setSaved(true);
-            }}
-            aria-pressed={saved}
+            onClick={() => onSave?.(pin)}
             className={cn(
               "pointer-events-auto absolute right-2 top-2 h-9 sm:h-10 rounded-pill bg-accent px-3 sm:px-4",
               "text-[13px] sm:text-[15px] font-semibold text-white shadow-sm",
               "transition-colors duration-200 hover:bg-accent-hover active:scale-95",
             )}
           >
-            {saved ? "Saved" : "Save"}
+            Save
           </button>
 
           <div className="absolute bottom-2 right-2 flex items-center gap-1.5">

@@ -100,6 +100,25 @@ async function main() {
     `returned ${bSeesPub?.length ?? 0} rows (expected 1)`,
   );
 
+  // Private content must remain hidden, while its owner can read it.
+  const { data: privatePin, error: privatePinError } = await A.client.from("pins").insert({
+    user_id: A.id, board_id: priv.id, title: "private pin",
+    image_path: `${A.id}/private.jpg`, image_url: "https://example.com/private.jpg", width: 10, height: 10,
+  }).select().single();
+  if (privatePinError) throw new Error(`private pin insert: ${privatePinError.message}`);
+  const { error: saveError } = await A.client.from("saves").insert({ user_id: A.id, board_id: priv.id, pin_id: pin.id });
+  if (saveError) throw new Error(`private save insert: ${saveError.message}`);
+  const { data: privatePins, error: privateReadError } = await B.client.from("pins").select("id").eq("id", privatePin.id);
+  check("B cannot read A's private pin", !privateReadError && privatePins?.length === 0, privateReadError?.message ?? `returned ${privatePins?.length} rows`);
+  const { data: privateSaves, error: saveReadError } = await B.client.from("saves").select("id").eq("board_id", priv.id);
+  check("B cannot read A's private saves", !saveReadError && privateSaves?.length === 0, saveReadError?.message ?? `returned ${privateSaves?.length} rows`);
+  const { data: ownerSaves, error: ownerReadError } = await A.client.from("saves").select("id").eq("board_id", priv.id);
+  check("A can read their private saves", !ownerReadError && ownerSaves?.length === 1, ownerReadError?.message ?? `returned ${ownerSaves?.length} rows`);
+  const { error: crossSave } = await B.client.from("saves").insert({ user_id: B.id, board_id: pub!.id, pin_id: pin.id });
+  check("B cannot save to A's board", !!crossSave, crossSave?.message ?? "INSERT SUCCEEDED");
+  const { error: crossPin } = await B.client.from("pins").insert({ user_id: B.id, board_id: pub!.id, image_path: `${B.id}/cross.jpg`, image_url: "https://example.com/cross.jpg", width: 10, height: 10 });
+  check("B cannot create a pin on A's board", !!crossPin, crossPin?.message ?? "INSERT SUCCEEDED");
+
   // --- 3. B cannot DELETE A's pin ----------------------------------------
   await B.client.from("pins").delete().eq("id", pin.id);
   const { data: stillThere } = await admin.from("pins").select("id").eq("id", pin.id);

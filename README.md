@@ -76,7 +76,7 @@ That single file creates:
 - the `pins` and `avatars` storage buckets and their policies
 
 It is idempotent — safe to run more than once. The same content is split across
-`supabase/migrations/0001_init.sql` (schema + RLS) and `0002_storage.sql` (buckets)
+`supabase/migrations/0001_init.sql` (schema + RLS), `0002_storage.sql` (buckets), and `0003_privacy.sql` (privacy policies)
 if you prefer to apply them separately.
 
 ### 4. Google OAuth (optional)
@@ -148,9 +148,9 @@ distinguishing the two, so the form can't be used to enumerate registered addres
 **`next=` redirect parameters are validated** in both the auth actions and the OAuth
 callback — must start with `/` and not `//`, otherwise it is an open redirect.
 
-**Signup checks username availability before creating the auth user**, so the unique
-constraint on `profiles` cannot fail inside the trigger *after* `auth.users` already has
-a row. The database constraint remains the real guarantee.
+**Signup checks username availability** for quick feedback. The database unique constraint is authoritative if concurrent signups race.
+
+**Pin storage is private.** Future upload and feed implementations must check access to the pin before issuing short-lived signed image URLs. Existing public pin image URLs stop working after the privacy migration; previously downloaded or cached copies cannot be revoked. The migration refuses existing cross-owner board references until they are repaired. Deleting a board now deletes its created pins.
 
 ## Licence
 

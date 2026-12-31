@@ -6,6 +6,8 @@ import { useToast } from "@/components/ui/Toast";
 import { DEMO_PINS } from "@/lib/demo-pins";
 import type { PinWithAuthor } from "@/types/database";
 
+const INITIAL_PINS = DEMO_PINS.slice(0, PAGE_SIZE);
+
 /**
  * Phase 6 feed, still backed by demo data. The `loadMore` signature is the one
  * the Supabase-backed server action will implement, so swapping the source in
@@ -37,7 +39,7 @@ export function HomeFeed({ signedIn }: { signedIn: boolean }) {
 
   return (
     <InfiniteFeed
-      initialPins={DEMO_PINS.slice(0, PAGE_SIZE)}
+      initialPins={INITIAL_PINS}
       loadMore={loadMore}
       onSave={handleSave}
     />

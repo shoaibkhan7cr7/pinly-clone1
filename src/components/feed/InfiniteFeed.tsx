@@ -24,6 +24,7 @@ export function InfiniteFeed({
 }: InfiniteFeedProps) {
   const [pins, setPins] = useState(initialPins);
   const [loading, setLoading] = useState(false);
+  const [failed, setFailed] = useState(false);
   const [done, setDone] = useState(initialPins.length < PAGE_SIZE);
   const sentinelRef = useRef<HTMLDivElement>(null);
   const { toastError } = useToast();
@@ -37,6 +38,7 @@ export function InfiniteFeed({
   useEffect(() => {
     setPins(initialPins);
     setDone(initialPins.length < PAGE_SIZE);
+    setFailed(false);
     seenIds.current = new Set(initialPins.map((p) => p.id));
     inFlight.current = false;
   }, [initialPins]);
@@ -45,6 +47,7 @@ export function InfiniteFeed({
     if (inFlight.current || done) return;
     inFlight.current = true;
     setLoading(true);
+    setFailed(false);
 
     try {
       const next = await loadMore(seenIds.current.size);
@@ -57,7 +60,7 @@ export function InfiniteFeed({
       if (next.length < PAGE_SIZE) setDone(true);
       if (fresh.length > 0) setPins((current) => [...current, ...fresh]);
     } catch (error) {
-      setDone(true);
+      setFailed(true);
       toastError(
         "Couldn't load more pins.",
         error instanceof Error ? error : null,
@@ -70,7 +73,7 @@ export function InfiniteFeed({
 
   useEffect(() => {
     const node = sentinelRef.current;
-    if (!node || done) return;
+    if (!node || done || failed) return;
 
     const observer = new IntersectionObserver(
       (entries) => {
@@ -82,7 +85,7 @@ export function InfiniteFeed({
 
     observer.observe(node);
     return () => observer.disconnect();
-  }, [fetchNext, done]);
+  }, [fetchNext, done, failed]);
 
   if (pins.length === 0 && !loading) {
     return <>{emptyState}</>;
@@ -92,8 +95,15 @@ export function InfiniteFeed({
     <>
       <MasonryGrid pins={pins} onSave={onSave} />
 
-      {!done && (
+      {!done && !failed && (
         <div ref={sentinelRef} aria-hidden="true" className="h-1 w-full" />
+      )}
+
+      {failed && (
+        <div className="py-6 text-center" role="alert">
+          <p>Couldn&apos;t load more pins.</p>
+          <button type="button" className="mt-2 underline" onClick={() => void fetchNext()}>Retry</button>
+        </div>
       )}
 
       {loading && (
@@ -112,3 +122,4 @@ export function InfiniteFeed({
     </>
   );
 }
+

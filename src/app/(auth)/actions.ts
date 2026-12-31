@@ -69,8 +69,8 @@ export async function signup(
   const { email, password, username, full_name } = parsed.data;
   const supabase = await createClient();
 
-  // Claim the username before creating the account so the unique constraint on
-  // profiles cannot fail *after* an auth user already exists.
+  // This is a convenience check, not a reservation. The unique constraint
+  // remains authoritative when signups race.
   const { data: taken, error: lookupError } = await supabase
     .from("profiles")
     .select("id")
@@ -100,6 +100,9 @@ export async function signup(
   });
 
   if (error) {
+    // A concurrent signup may have claimed the name after the first lookup.
+    const { data: nowTaken } = await supabase.from("profiles").select("id").eq("username", username).maybeSingle();
+    if (nowTaken) return { ok: false, message: "That username is already taken.", field: "username" };
     return {
       ok: false,
       message: error.message,
