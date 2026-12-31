@@ -14,9 +14,9 @@ export const metadata: Metadata = {
 export default async function LoginPage({
   searchParams,
 }: {
-  searchParams: Promise<{ next?: string; checkEmail?: string; email?: string }>;
+  searchParams: Promise<{ next?: string; checkEmail?: string; email?: string; passwordUpdated?: string }>;
 }) {
-  const { next, checkEmail, email } = await searchParams;
+  const { next, checkEmail, email, passwordUpdated } = await searchParams;
   const signupHref = next ? `/signup?next=${encodeURIComponent(next)}` : "/signup";
 
   return (
@@ -33,9 +33,10 @@ export default async function LoginPage({
         </>
       }
     >
+      {passwordUpdated && <p role="status" className="mb-4 rounded-2xl bg-surface-alt px-4 py-3 text-sm">Password updated. You can log in now.</p>}
       {checkEmail && (
         <div className="mb-4 rounded-2xl bg-surface-alt px-4 py-3 text-sm text-ink">
-          <p role="status">Almost there — confirm your email address, then log in.</p>
+          <p role="status">If you just signed up, check your email for a confirmation link. Already confirmed? You can log in below.</p>
           {email && <ResendConfirmation email={email} />}
         </div>
       )}

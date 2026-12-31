@@ -1,6 +1,7 @@
 "use client";
 
 import { useRouter, useSearchParams } from "next/navigation";
+import Link from "next/link";
 import { useState, useTransition } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -83,6 +84,8 @@ export function LoginForm() {
         }
         {...register("password")}
       />
+
+      <Link href={params.get("email") ? `/forgot-password?email=${encodeURIComponent(params.get("email")!)}` : "/forgot-password"} className="self-end text-sm font-semibold text-ink hover:underline">Forgot password?</Link>
 
       {formError && (
         <p role="alert" className="px-1 text-sm font-medium text-accent">
